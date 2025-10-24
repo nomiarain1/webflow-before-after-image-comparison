@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Webflow before after image comparison</title>
+<script src="script.js"></script>
+ <link href="https://fonts.cdnfonts.com/css/switzer" rel="stylesheet">
+   <style>
+.comparison-container {
+  position: relative;
+  width: 350px;
+  height: 450px;
+  overflow: hidden;
+  box-shadow: 0 8px 18px rgba(0,0,0,0.1);
+}
+
+.comparison-slider {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.before-image,
+.after-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.after-wrapper {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 50%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ✅ Center Divider Line */
+.center-line {
+  position: absolute;
+  top: 0;
+  width: 4px;
+  height: 100%;
+  background: #8bc53f;
+  z-index: 1;
+  left: 50%; /* keep this but JS will override */
+  transform: translateX(-50%);
+}
+/* ✅ Circular Slider Button with Arrow Icons */
+.slider-button {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #8bc53f;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: 4px solid #fff;
+  z-index: 3;
+}
+
+/* Add arrow icons */
+.slider-button::before,
+.slider-button::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  border: solid white;
+  border-width: 3px 3px 0 0;
+  padding: 5px;
+  transform: translateY(-50%);
+}
+
+.slider-button::before {
+  left: 12px;
+  transform: translateY(-50%) rotate(-135deg);
+}
+
+.slider-button::after {
+  right: 12px;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.label {
+  position: absolute;
+  background: rgba(0, 0, 0, 1);
+  color: rgba(228, 228, 221, 1);
+  padding: 7px 13px;
+  border-radius: 50px;
+  font-size:12px;
+  z-index: 4;
+  font-family: 'Switzer', sans-serif;
+  font-weight: 400;
+}
+
+.before-label {
+  top: 10px;
+  left: 10px;
+  background: rgba(199, 99, 16, 1);
+}
+
+.after-label {
+  top: 10px;
+  right: 10px;
+}
+  /* ✅ Responsive Fix */
+@media (max-width: 480px) {
+  .comparison-container {
+    width: 100%;
+    height: 350px;
+  }
+  .label {
+    font-size: 10px;
+    padding: 5px 10px;
+  }
+  .slider-button {
+    width: 38px;
+    height: 38px;
+  }
+  .center-line {
+    width: 3px;
+  }
+}
+
+</style>
+<script>
+const slider = document.querySelector('.comparison-container');
+const afterWrapper = document.querySelector('.after-wrapper');
+const sliderButton = document.querySelector('.slider-button');
+const centerLine = document.querySelector('.center-line');
+
+let isDown = false;
+
+function slide(e) {
+  let rect = slider.getBoundingClientRect();
+  let clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  let position = clientX - rect.left;
+
+  if (position < 0) position = 0;
+  if (position > rect.width) position = rect.width;
+
+  afterWrapper.style.width = rect.width - position + "px";
+  sliderButton.style.left = position + "px";
+  centerLine.style.left = position + "px";
+}
+
+slider.addEventListener('mousedown', () => isDown = true);
+slider.addEventListener('mouseup', () => isDown = false);
+slider.addEventListener('mouseleave', () => isDown = false);
+slider.addEventListener('mousemove', (e) => isDown && slide(e));
+
+/* ✅ Touch support */
+slider.addEventListener('touchstart', () => isDown = true);
+slider.addEventListener('touchend', () => isDown = false);
+slider.addEventListener('touchmove', (e) => {
+  isDown = true;
+  slide(e);
+});
+</script>
+</head>
+<body>
+    <div class="comparison-container">
+  <div class="label before-label">BEFORE</div>
+  <div class="label after-label">AFTER</div>
+
+  <div class="comparison-slider">
+    <img src="https://cdn.prod.website-files.com/67ffe00d9b92183f5f1d3b3f/68fb4cc269c74661d0c01d21_image%2032.png" alt="Before Image" class="before-image">
+    <div class="after-wrapper">
+      <img src="https://cdn.prod.website-files.com/67ffe00d9b92183f5f1d3b3f/68fb4d0ca4429fcb83b79eb3_image%2033.png" alt="After Image" class="after-image">
+    </div>
+
+    <!-- ✅ Green Center Line -->
+    <div class="center-line"></div>
+
+    <!-- ✅ Updated Button With Arrows -->
+    <div class="slider-button"></div>
+  </div>
+</div>
+</div>
+</body>
+</html>
